@@ -52,8 +52,9 @@ namespace Tasky.Application.Services
                     new Error(401, "Invalid Credentials")
                 );
 
-            var token = _tokenService.CreateToken(user);
-            return Result<LoginResponse>.Success(new LoginResponse(token));
+            var (accessToken, refreshToken) = _tokenService.CreateToken(user);
+            return Result<LoginResponse>
+                .Success(new LoginResponse(accessToken, refreshToken));
         }
     }
 }

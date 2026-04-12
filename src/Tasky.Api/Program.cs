@@ -5,12 +5,12 @@ using Tasky.Application.Interfaces;
 using Tasky.Application.Services;
 using Tasky.Domain.Entities;
 using Tasky.Domain.Interfaces;
-using Tasky.Infrastructure;
 using Tasky.Infrastructure.Persistence;
 using Tasky.Infrastructure.Persistence.Repositories;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Tasky.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 

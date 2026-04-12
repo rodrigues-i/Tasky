@@ -2,6 +2,7 @@
 {
     public interface ITokenService
     {
-        string CreateToken(User user);
+        (string accessToken, string refreshToken) CreateToken(User user);
+        string GenerateRefreshToken();
     }
 }
