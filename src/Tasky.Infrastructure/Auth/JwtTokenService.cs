@@ -2,10 +2,11 @@
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Tasky.Domain.Entities;
 
-namespace Tasky.Infrastructure
+namespace Tasky.Infrastructure.Auth
 {
     public class JwtTokenService : ITokenService
     {
@@ -16,7 +17,7 @@ namespace Tasky.Infrastructure
             _configuration = configuration;
         }
 
-        public string CreateToken(User user)
+        public (string accessToken, string refreshToken) CreateToken(User user)
         {
             var jwtSettings = _configuration.GetSection("Jwt");
             var key = jwtSettings["Key"];
@@ -45,7 +46,18 @@ namespace Tasky.Infrastructure
                 signingCredentials: credentials
              );
 
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            var refreshToken = GenerateRefreshToken();
+            var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
+
+            return (accessToken, refreshToken);
+        }
+
+        public string GenerateRefreshToken()
+        {
+            var randomBytes = new byte[64];
+            using var rng = RandomNumberGenerator.Create();
+            rng.GetBytes(randomBytes);
+            return Convert.ToBase64String(randomBytes);
         }
     }
 }

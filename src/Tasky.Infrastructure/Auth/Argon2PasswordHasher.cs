@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Tasky.Application.Interfaces;
 
-namespace Tasky.Infrastructure
+namespace Tasky.Infrastructure.Auth
 {
     public class Argon2PasswordHasher : IPasswordHasher
     {
