@@ -12,16 +12,19 @@ namespace Tasky.Application.Services
         private readonly IUserRepository _userRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly ITokenService _tokenService;
+        private readonly IRefreshTokenRepository _refreshTokenReposittory;
 
         public AuthService(
             IUserRepository userRepository,
             IPasswordHasher passwordHasher,
-            ITokenService tokenService
+            ITokenService tokenService,
+            IRefreshTokenRepository refreshTokenReposittory
         )
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
             _tokenService = tokenService;
+            _refreshTokenReposittory = refreshTokenReposittory;
         }
 
         public async System.Threading.Tasks.Task Register(string name, string email, string password)
@@ -55,6 +58,41 @@ namespace Tasky.Application.Services
             var (accessToken, refreshToken) = _tokenService.CreateToken(user);
             return Result<LoginResponse>
                 .Success(new LoginResponse(accessToken, refreshToken));
+        }
+
+        public async Task<Result<LoginResponse>> Refresh(string refreshToken)
+        {
+            var storedToken = _refreshTokenReposittory.GetByToken(refreshToken);
+            if (storedToken == null || storedToken.IsRevoked || storedToken.ExpiryDate <= DateTime.UtcNow)
+            {
+                return Result<LoginResponse>.Failure(
+                    new Error(401, "Invalid Refresh Token")
+                );
+            }
+
+            var user = _userRepository.GetUserById(storedToken.UserId);
+            if(user == null)
+            {
+                return Result<LoginResponse>.Failure(
+                    new Error(401, "User not found")
+                    );
+            }
+
+            var (newAccessToken, newRefreshToken) = _tokenService.CreateToken(user);
+            storedToken.IsRevoked = true;
+            await _refreshTokenReposittory.Save(storedToken);
+
+            await _refreshTokenReposittory.Save(new RefreshToken {
+                Id = Guid.NewGuid(),
+                Token = newRefreshToken,
+                UserId = user.Id,
+                ExpiryDate = DateTime.UtcNow.AddDays(7),
+                IsRevoked = false
+            });
+
+            return Result<LoginResponse>.Success(
+                new LoginResponse(newAccessToken, newRefreshToken)
+            );
         }
     }
 }

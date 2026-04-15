@@ -23,6 +23,15 @@ namespace Tasky.Api.Endpoints
                      );
                 return Results.Ok(result.Value);
             });
+
+            app.MapPost("/refresh", async (string refreshToken, IAuthService authService) =>
+            {
+                var result = await authService.Refresh(refreshToken);
+                if (!result.IsSuccess)
+                    return Results.Unauthorized();
+
+                return Results.Ok(result.Value);
+            });
         }
     }
 }

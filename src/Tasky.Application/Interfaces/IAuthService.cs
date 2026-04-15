@@ -7,5 +7,6 @@ namespace Tasky.Application.Interfaces
     {
         Task Register(string name, string email, string password);
         Result<LoginResponse> Login(string email, string password);
+        Task<Result<LoginResponse>> Refresh(string refreshToken);
     }
 }
