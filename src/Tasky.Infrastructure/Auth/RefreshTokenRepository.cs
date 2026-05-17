@@ -4,7 +4,7 @@ using Tasky.Infrastructure.Persistence;
 
 namespace Tasky.Infrastructure.Auth
 {
-    public class RefreshTokenRepository : IRefreshTokenReposittory
+    public class RefreshTokenRepository : IRefreshTokenRepository
     {
         private readonly AppDbContext _context;
 

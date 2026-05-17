@@ -1,5 +1,8 @@
-﻿using Tasky.Api.DTOs;
+﻿using Microsoft.AspNetCore.Identity.Data;
 using Tasky.Application.Interfaces;
+using Tasky.Domain.Interfaces;
+using LoginRequest = Tasky.Api.DTOs.LoginRequest;
+using RegisterRequest = Tasky.Api.DTOs.RegisterRequest;
 
 namespace Tasky.Api.Endpoints
 {
@@ -22,6 +25,27 @@ namespace Tasky.Api.Endpoints
                         statusCode: 401
                      );
                 return Results.Ok(result.Value);
+            });
+
+            app.MapPost("/auth/refresh", async (RefreshRequest refreshRequest, IAuthService authService) =>
+            {
+                var result = await authService.Refresh(refreshRequest.RefreshToken);
+                if (!result.IsSuccess)
+                    return Results.Unauthorized();
+
+                return Results.Ok(result.Value);
+            });
+
+            app.MapPost("/auth/logout", async (RefreshRequest refreshRequest, IRefreshTokenRepository repo) =>
+            {
+                var token = repo.GetByToken(refreshRequest.RefreshToken);
+                if(token != null)
+                {
+                    token.IsRevoked = true;
+                    await repo.Save(token);
+                }
+
+                return Results.Ok();
             });
         }
     }
