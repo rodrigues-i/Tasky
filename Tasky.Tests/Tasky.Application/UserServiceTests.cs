@@ -47,6 +47,10 @@ namespace Tasky.Tests.Tasky.Application
 
             // Assert
             result.Should().NotBeNull();
+            result.Should().HaveCount(users.Count);
+            result.Should().BeEquivalentTo(userDtos);
+
+            _repositoryMock.Verify(r => r.GetAllUsers(), Times.Once());
         }
     }
 }
