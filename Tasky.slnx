@@ -5,4 +5,7 @@
     <Project Path="src/Tasky.Domain/Tasky.Domain.csproj" />
     <Project Path="src/Tasky.Infrastructure/Tasky.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="Tasky.Tests/Tasky.Tests.csproj" Id="b51985dd-fafc-436f-ad3c-f87bc5cfd4e7" />
+  </Folder>
 </Solution>
