@@ -52,5 +52,22 @@ namespace Tasky.Tests.Tasky.Application
 
             _repositoryMock.Verify(r => r.GetAllUsers(), Times.Once());
         }
+
+        [Fact]
+        public void GetUserById_Should_Return_User_When_Exists()
+        {
+            // Aarrange
+            var userId = Guid.NewGuid();
+            var user = new User(userId, "John Doe", "johndoe@example.com", new byte[0], new byte[0]);
+            _repositoryMock.Setup(r => r.GetUserById(userId)).Returns(user);
+
+            // Act
+            var result = _service.GetUserById(userId);
+
+            // Assert
+            result.Should().Be(user);
+            result.Id.Should().Be(userId);
+            _repositoryMock.Verify(r => r.GetUserById(userId), Times.Once());
+        }
     }
 }
